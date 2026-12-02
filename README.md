@@ -104,6 +104,19 @@ Head-to-head single-client Python benchmark (`50` batches × `2,000` points, `10
 
 ---
 
+## Comparison with Rivals
+
+| Database | Language | Storage Engine | Query Language | Ingestion Protocol | Clustering (OSS) | Best Fit |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Chronyx** | Rust | Custom TSM + WAL + `RoaringBitmap` TSI | SQL (`time_bucket`) | InfluxDB Line Protocol | Single-node (v1) | Lightweight, zero-GC embedded/single-node metrics & telemetry |
+| **InfluxDB v2** | Go | TSM + WAL + TSI | Flux / InfluxQL | Line Protocol | Single-node | Mature InfluxDB ecosystem & Flux scripting |
+| **InfluxDB v3 Core** | Rust | Apache Parquet + Object/Local Store | SQL & InfluxQL (DataFusion) | Line Protocol | Single-node | Analytical SQL & Arrow/Parquet ecosystem |
+| **TimescaleDB** | C (PostgreSQL ext.) | PostgreSQL Hypertables (chunked B-trees + columnar) | Full PostgreSQL SQL | SQL `INSERT` / `COPY` | Single-node (multi-node deprecated) | Relational + time-series joins & ACID transactions |
+| **Prometheus** | Go | Custom TSDB (2h blocks, Gorilla XOR) | PromQL | Pull scraping + Remote Write | Single-node (HA via Thanos/Mimir) | Kubernetes/cloud-native pull-based monitoring & alerting |
+| **VictoriaMetrics** | Go | Custom MergeTree (LSM-like columnar) | MetricsQL (PromQL-compatible) | Prom Remote Write, Line Protocol, Graphite, OpenTSDB | Single-node & Cluster OSS | High-cardinality metrics at scale with low RAM |
+
+---
+
 ## Specifications & Documentation
 
 - [SPEC.md](./SPEC.md) — Core database, storage engine, and query specification
