@@ -31,7 +31,7 @@ docker compose up -d
 ```
 
 - **Web GUI & HTTP API**: `http://localhost:8086`
-- **Default Bootstrap Token**: `dev-admin-token` (override via `CHRONYX_INIT_ADMIN_TOKEN`)
+- **Bootstrap Admin Token**: Set `CHRONYX_INIT_ADMIN_TOKEN` in your `.env` or environment before starting Compose (create scoped tokens via `/api/v2/tokens` or the Web GUI).
 - **Default Bucket**: `metrics` (30-day retention)
 
 To also start the bundled **Telegraf** host-metrics collector:
@@ -44,12 +44,12 @@ docker compose --profile demo up -d
 ```bash
 # Write Line Protocol
 curl -X POST "http://localhost:8086/api/v2/write?bucket=metrics&precision=ns" \
-  -H "Authorization: Token dev-admin-token" \
+  -H "Authorization: Token <YOUR_API_TOKEN>" \
   --data-binary 'cpu,host=web01,region=us-east usage_user=42.5,cores=8i'
 
 # Query with SQL
 curl -X POST "http://localhost:8086/api/v2/query" \
-  -H "Authorization: Token dev-admin-token" \
+  -H "Authorization: Token <YOUR_API_TOKEN>" \
   -H "Content-Type: application/json" \
   -d '{
     "bucket": "metrics",
@@ -71,7 +71,7 @@ cargo test --workspace
 cargo run --bin chronyx -- server --config chronyx.toml
 
 # Interactive SQL REPL
-cargo run --bin chronyx -- cli --bucket metrics --token dev-admin-token
+cargo run --bin chronyx -- cli --bucket metrics --token <YOUR_API_TOKEN>
 
 # Inspect a TSM file
 cargo run --bin chronyx -- inspect ./data/buckets/<id>/shards/<shard>/tsm/00000001.tsm
@@ -136,6 +136,66 @@ Head-to-head single-client Python benchmark (`50` sequential batches × `2,000` 
 | **TimescaleDB** | C (PostgreSQL ext.) | PostgreSQL Hypertables (chunked B-trees + columnar) | Full PostgreSQL SQL | SQL `INSERT` / `COPY` | Single-node (multi-node deprecated) | Relational + time-series joins & ACID transactions |
 | **Prometheus** | Go | Custom TSDB (2h blocks, Gorilla XOR) | PromQL | Pull scraping + Remote Write | Single-node (HA via Thanos/Mimir) | Kubernetes/cloud-native pull-based monitoring & alerting |
 | **VictoriaMetrics** | Go | Custom MergeTree (LSM-like columnar) | MetricsQL (PromQL-compatible) | Prom Remote Write, Line Protocol, Graphite, OpenTSDB | Single-node & Cluster OSS | High-cardinality metrics at scale with low RAM |
+
+---
+
+## Integrations
+
+### Grafana
+
+1. **Time-Series Panels (Infinity Data Source Plugin)**:
+   - Install `yesoreyeram-infinity-datasource` in Grafana and add custom header `Authorization: Token <YOUR_API_TOKEN>`.
+   - Configure a panel query as `POST` to `http://chronyx:8086/api/v2/query` with `Type: CSV` (or `JSON`) and raw JSON body:
+     ```json
+     {
+       "bucket": "metrics",
+       "format": "csv",
+       "query": "SELECT time_bucket('1m', time) AS time, mean(usage_user) AS avg_cpu FROM cpu GROUP BY time"
+     }
+     ```
+2. **Server Telemetry (Prometheus Data Source)**:
+   - Scrape `http://chronyx:8086/metrics` with Prometheus and visualize in Grafana.
+
+### Spring Boot
+
+1. **Actuator + Micrometer (`micrometer-registry-influx`)**:
+   ```yaml
+   management:
+     influx:
+       metrics:
+         export:
+           enabled: true
+           uri: http://localhost:8086
+           api-version: v2
+           org: chronyx
+           bucket: metrics
+           token: ${CHRONYX_TOKEN}
+           step: 10s
+   ```
+2. **Custom Ingestion & SQL Queries (`RestClient`)**:
+   ```java
+   RestClient client = RestClient.builder()
+       .baseUrl("http://localhost:8086")
+       .defaultHeader("Authorization", "Token " + System.getenv("CHRONYX_TOKEN"))
+       .build();
+
+   // Write Line Protocol
+   client.post()
+       .uri("/api/v2/write?bucket=metrics&precision=ns")
+       .contentType(MediaType.TEXT_PLAIN)
+       .body("orders,region=eu-west amount=99.5,items=3i")
+       .retrieve()
+       .toBodilessEntity();
+
+   // Query SQL
+   var res = client.post()
+       .uri("/api/v2/query")
+       .contentType(MediaType.APPLICATION_JSON)
+       .body(Map.of("bucket", "metrics", "query",
+           "SELECT time_bucket('1m', time) AS bucket, sum(amount) AS total FROM orders GROUP BY bucket"))
+       .retrieve()
+       .body(Map.class);
+   ```
 
 ---
 
