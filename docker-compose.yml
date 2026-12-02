@@ -1,0 +1,39 @@
+services:
+  chronyx:
+    image: chronyx:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: chronyx
+    ports:
+      - "8086:8086"
+    environment:
+      CHRONYX_STORAGE_DATA_DIR: /var/lib/chronyx
+      CHRONYX_INIT_BUCKET: metrics
+      CHRONYX_INIT_RETENTION_DAYS: 30
+      CHRONYX_INIT_ADMIN_TOKEN: ${CHRONYX_INIT_ADMIN_TOKEN:-dev-admin-token}
+    volumes:
+      - chronyx_data:/var/lib/chronyx
+    stop_grace_period: 30s
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "chronyx", "healthcheck", "--url", "http://127.0.0.1:8086/health"]
+      interval: 15s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+
+  telegraf:
+    image: telegraf:1.32-alpine
+    profiles: ["demo"]
+    depends_on:
+      chronyx:
+        condition: service_healthy
+    environment:
+      CHRONYX_TOKEN: ${CHRONYX_INIT_ADMIN_TOKEN:-dev-admin-token}
+    volumes:
+      - ./deploy/telegraf.conf:/etc/telegraf/telegraf.conf:ro
+    restart: unless-stopped
+
+volumes:
+  chronyx_data:
