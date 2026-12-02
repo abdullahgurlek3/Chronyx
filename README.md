@@ -106,6 +106,10 @@ Head-to-head single-client Python benchmark (`50` sequential batches × `2,000` 
 > - **InfluxDB 3 Core writes**: By default, `influxdb3 serve` holds write responses until its `1s` synchronous WAL flush interval completes (`~1,000 ms` per sequential batch). With concurrent writers, larger batches, `no_sync=true`, or a shorter `--wal-flush-interval`, InfluxDB 3 Core coalesces requests into a single flush and achieves much higher throughput.
 > - **InfluxDB 3 Core queries**: DataFusion + Apache Arrow carries a ~`8–11 ms` fixed planning overhead on small 100k-point datasets, whereas its vectorized Parquet engine is designed to scale on multi-million-row analytical workloads.
 > - **Durability**: Chronyx ran with its default `periodic` (`100ms`) WAL `fsync` mode rather than `every-write`.
+>
+> **Data Loss & Production Warning**: Chronyx (`v0.1.0`) is an early-stage, single-node database without built-in replication or high availability.
+> - With the default `wal_fsync_mode = "periodic"` (`wal_fsync_interval_ms = 100`), up to ~100ms of acknowledged writes buffered in the OS page cache may be lost on a sudden power failure, kernel panic, or `SIGKILL`. Set `wal_fsync_mode = "every-write"` in `chronyx.toml` (or `CHRONYX_STORAGE_WAL_FSYNC_MODE=every-write`) if strict per-batch durability is required; `wal_fsync_mode = "none"` provides no crash-durability guarantees.
+> - Do not store irreplaceable or mission-critical production data in Chronyx without independent backups.
 
 ---
 
