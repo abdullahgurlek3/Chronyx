@@ -1,0 +1,23 @@
+server:
+  port: 8080
+
+chronyx:
+  url: ${CHRONYX_URL:http://localhost:8086}
+  bucket: ${CHRONYX_BUCKET:metrics}
+  token: ${CHRONYX_TOKEN:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  influx:
+    metrics:
+      export:
+        enabled: true
+        uri: ${CHRONYX_URL:http://localhost:8086}
+        api-version: v2
+        org: chronyx
+        bucket: ${CHRONYX_BUCKET:metrics}
+        token: ${CHRONYX_TOKEN:}
+        step: 10s

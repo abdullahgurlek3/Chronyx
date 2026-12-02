@@ -21,24 +21,18 @@ services:
     restart: unless-stopped
 
   spring-app:
-    image: eclipse-temurin:21-jre
+    build:
+      context: ../examples/spring-boot
+      dockerfile: Dockerfile
     depends_on:
       chronyx:
         condition: service_healthy
     ports:
       - "8080:8080"
     environment:
+      CHRONYX_URL: http://chronyx:8086
+      CHRONYX_BUCKET: metrics
       CHRONYX_TOKEN: ${CHRONYX_TOKEN:?Set CHRONYX_TOKEN in .env or environment}
-      MANAGEMENT_INFLUX_METRICS_EXPORT_ENABLED: "true"
-      MANAGEMENT_INFLUX_METRICS_EXPORT_URI: http://chronyx:8086
-      MANAGEMENT_INFLUX_METRICS_EXPORT_API_VERSION: v2
-      MANAGEMENT_INFLUX_METRICS_EXPORT_ORG: chronyx
-      MANAGEMENT_INFLUX_METRICS_EXPORT_BUCKET: metrics
-      MANAGEMENT_INFLUX_METRICS_EXPORT_TOKEN: ${CHRONYX_TOKEN:?Set CHRONYX_TOKEN in .env or environment}
-      MANAGEMENT_INFLUX_METRICS_EXPORT_STEP: 10s
-    volumes:
-      - ./app.jar:/app/app.jar:ro
-    command: ["java", "-jar", "/app/app.jar"]
     restart: unless-stopped
 
 volumes:
