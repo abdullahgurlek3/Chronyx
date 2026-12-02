@@ -1,5 +1,7 @@
 # Chronyx
 
+> **⚠️ Alpha Software Disclaimer**: Chronyx (`v0.1.0`) is currently in **alpha** and under active development. Storage file formats (TSM/WAL/TSI), configuration keys, and HTTP/SQL APIs may change with breaking updates. Please **be careful** when using it: thoroughly test upgrades, expect rough edges, and **do not use it as the sole store for critical or irreplaceable production data without independent backups**.
+
 **Chronyx** is an InfluxDB-inspired, high-throughput time-series database written in **Rust**, featuring a custom TSM/TSI storage engine, SQL time-series query engine, embedded React Web GUI, and multi-stage Docker deployment.
 
 ---
