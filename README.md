@@ -102,6 +102,13 @@ Head-to-head single-client Python benchmark (`50` sequential batches × `2,000` 
 | **Q1: `1m` Window + Tag Filter** | `p50 = 6.87 ms` · `p95 = 10.08 ms` | **3.53 ms** (`p95 = 5.77 ms`) | `p50 = 11.05 ms` · `p95 = 12.97 ms` |
 | **Q2: Full-Scan Aggregation** | `p50 = 23.09 ms` · `p95 = 24.04 ms` | **7.90 ms** (`p95 = 8.83 ms`) | `p50 = 25.34 ms` · `p95 = 39.19 ms` |
 
+#### Chronyx WAL `fsync` Mode Comparison (Native Release Binary, 100k Points)
+
+| WAL `fsync` Mode | Throughput | Total Time | Batch Latency (`p50` / `p95` / `max`) |
+| :--- | :--- | :--- | :--- |
+| **`periodic` (`100ms`, default)** | **416,872 pts/sec** | `0.240s` | `2.60 ms` / `6.84 ms` / `35.81 ms` |
+| **`every-write` (strict)** | **251,523 pts/sec** | `0.398s` | `7.40 ms` / `10.73 ms` / `15.01 ms` |
+
 > **Disclaimer**: These numbers reflect a small-scale (`100,000` points), single-threaded sequential HTTP benchmark using each image's default configuration in local Docker containers.
 > - **InfluxDB 3 Core writes**: By default, `influxdb3 serve` holds write responses until its `1s` synchronous WAL flush interval completes (`~1,000 ms` per sequential batch). With concurrent writers, larger batches, `no_sync=true`, or a shorter `--wal-flush-interval`, InfluxDB 3 Core coalesces requests into a single flush and achieves much higher throughput.
 > - **InfluxDB 3 Core queries**: DataFusion + Apache Arrow carries a ~`8–11 ms` fixed planning overhead on small 100k-point datasets, whereas its vectorized Parquet engine is designed to scale on multi-million-row analytical workloads.
