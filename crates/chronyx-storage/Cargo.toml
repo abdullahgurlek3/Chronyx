@@ -1,0 +1,20 @@
+[package]
+name = "chronyx-storage"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+chronyx-core = { path = "../chronyx-core" }
+bytes = { workspace = true }
+crc32fast = { workspace = true }
+dashmap = { workspace = true }
+parking_lot = { workspace = true }
+roaring = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+uuid = { workspace = true }
+zstd = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
