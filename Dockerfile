@@ -27,6 +27,8 @@ COPY --from=server-builder /app/target/release/chronyx /usr/local/bin/chronyx
 COPY chronyx.toml /etc/chronyx/chronyx.toml
 
 USER chronyx
+WORKDIR /var/lib/chronyx
+ENV CHRONYX_STORAGE_DATA_DIR=/var/lib/chronyx
 EXPOSE 8086
 VOLUME ["/var/lib/chronyx", "/etc/chronyx"]
 
