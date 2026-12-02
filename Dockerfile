@@ -7,7 +7,7 @@ COPY ui/ ./
 RUN npm run build
 
 # Stage 2: Build Rust server & CLI binary
-FROM rust:1.83-bookworm AS server-builder
+FROM rust:1.89-bookworm AS server-builder
 WORKDIR /app
 COPY Cargo.toml ./
 COPY crates ./crates
