@@ -1,0 +1,15 @@
+[package]
+name = "chronyx-query"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+chronyx-core = { path = "../chronyx-core" }
+chronyx-storage = { path = "../chronyx-storage" }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sqlparser = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
