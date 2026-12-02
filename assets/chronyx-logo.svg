@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Chronyx Logo">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded container -->
+  <rect x="12" y="12" width="216" height="216" rx="48" fill="url(#bg)" stroke="#1e293b" stroke-width="4"/>
+
+  <!-- Stylized 'C' ring representing time / clock -->
+  <path d="M 164 76 A 62 62 0 1 0 164 164" fill="none" stroke="url(#accent)" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- Time-series pulse waveform inside -->
+  <polyline points="68,124 94,124 108,88 124,152 140,104 154,124 182,124"
+            fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Data point nodes -->
+  <circle cx="108" cy="88" r="5.5" fill="#22d3ee"/>
+  <circle cx="124" cy="152" r="5.5" fill="#22d3ee"/>
+  <circle cx="140" cy="104" r="5.5" fill="#22d3ee"/>
+</svg>

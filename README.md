@@ -1,4 +1,8 @@
-# Chronyx
+<p align="center">
+  <img src="./assets/chronyx-logo.svg" alt="Chronyx Logo" width="140" />
+</p>
+
+<h1 align="center">Chronyx</h1>
 
 > **⚠️ Alpha Software Disclaimer**: Chronyx (`v0.1.0`) is currently in **alpha** and under active development. Storage file formats (TSM/WAL/TSI), configuration keys, and HTTP/SQL APIs may change with breaking updates. Please **be careful** when using it: thoroughly test upgrades, expect rough edges, and **do not use it as the sole store for critical or irreplaceable production data without independent backups**.
 
