@@ -1,0 +1,45 @@
+services:
+  chronyx:
+    image: chronyx:latest
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    ports:
+      - "8086:8086"
+    environment:
+      CHRONYX_INIT_BUCKET: metrics
+      CHRONYX_INIT_RETENTION_DAYS: 30
+      CHRONYX_INIT_ADMIN_TOKEN: ${CHRONYX_TOKEN:?Set CHRONYX_TOKEN in .env or environment}
+    volumes:
+      - chronyx_data:/var/lib/chronyx
+    healthcheck:
+      test: ["CMD", "chronyx", "healthcheck", "--url", "http://127.0.0.1:8086/health"]
+      interval: 15s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+    restart: unless-stopped
+
+  spring-app:
+    image: eclipse-temurin:21-jre
+    depends_on:
+      chronyx:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      CHRONYX_TOKEN: ${CHRONYX_TOKEN:?Set CHRONYX_TOKEN in .env or environment}
+      MANAGEMENT_INFLUX_METRICS_EXPORT_ENABLED: "true"
+      MANAGEMENT_INFLUX_METRICS_EXPORT_URI: http://chronyx:8086
+      MANAGEMENT_INFLUX_METRICS_EXPORT_API_VERSION: v2
+      MANAGEMENT_INFLUX_METRICS_EXPORT_ORG: chronyx
+      MANAGEMENT_INFLUX_METRICS_EXPORT_BUCKET: metrics
+      MANAGEMENT_INFLUX_METRICS_EXPORT_TOKEN: ${CHRONYX_TOKEN:?Set CHRONYX_TOKEN in .env or environment}
+      MANAGEMENT_INFLUX_METRICS_EXPORT_STEP: 10s
+    volumes:
+      - ./app.jar:/app/app.jar:ro
+    command: ["java", "-jar", "/app/app.jar"]
+    restart: unless-stopped
+
+volumes:
+  chronyx_data:

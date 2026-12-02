@@ -196,6 +196,8 @@ Head-to-head single-client Python benchmark (`50` sequential batches × `2,000` 
        .retrieve()
        .body(Map.class);
    ```
+3. **Docker Compose Example**:
+   See [deploy/docker-compose.spring-boot.yml](./deploy/docker-compose.spring-boot.yml) to run Chronyx alongside a Spring Boot service (`CHRONYX_TOKEN=<your-token> docker compose -f deploy/docker-compose.spring-boot.yml up -d`).
 
 ---
 
