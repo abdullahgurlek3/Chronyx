@@ -1,4 +1,4 @@
-use chronyx-core::{ChronyxError, FieldType, FieldValue, Result};
+use chronyx_core::{ChronyxError, FieldType, FieldValue, Result};
 use std::io::{Read, Write};
 
 #[inline]
