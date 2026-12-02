@@ -1,0 +1,15 @@
+[server]
+bind_address = "0.0.0.0:8086"
+max_body_bytes = 26214400
+
+[storage]
+data_dir = "./data"
+wal_fsync_mode = "periodic"
+wal_fsync_interval_ms = 100
+cache_max_memory_mb = 512
+shard_duration_hours = 24
+default_retention_days = 30
+
+[query]
+max_concurrent_queries = 32
+query_timeout_ms = 30000
