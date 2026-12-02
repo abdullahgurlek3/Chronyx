@@ -1,0 +1,112 @@
+# Chronyx
+
+**Chronyx** is an InfluxDB-inspired, high-throughput time-series database written in **Rust**, featuring a custom TSM/TSI storage engine, SQL time-series query engine, embedded React Web GUI, and multi-stage Docker deployment.
+
+---
+
+## Features
+
+- **InfluxDB Line Protocol Compatible**: `POST /api/v2/write` and `POST /write` (v1 alias) with `ns`, `us`, `ms`, `s` precision and gzip/zstd decompression.
+- **TSM + TSI Storage Engine**:
+  - Time-partitioned shards for $O(1)$ retention eviction.
+  - Segmented CRC32-framed Write-Ahead Log (WAL) with configurable `fsync` modes (`every-write`, `periodic`, `none`) and crash-recovery replay.
+  - Columnar TSM files with type-specific compression: Delta-of-Delta + ZigZag + Varint (timestamps), Gorilla XOR (`f64`), ZigZag delta (`i64`/`u64`), bit-packing (`bool`), and Zstd (`String`).
+  - `RoaringBitmap`-backed Time-Series Inverted Index (TSI) for fast tag filtering.
+- **SQL Time-Series Query Engine**: `SELECT` with `time_bucket(...)`, tag/time-range pruning, and aggregations (`count`, `sum`, `mean`/`avg`, `min`, `max`, `first`, `last`) via `POST /api/v2/query` and `GET /query`.
+- **Embedded Web GUI**: React + TypeScript + Tailwind SPA embedded via `rust-embed` on port `8086` (Overview, Data Explorer, Line Protocol Workbench, Buckets, Telemetry).
+- **Security & Observability**: Scoped Bearer tokens (`read`, `write`, `admin`), `/health` readiness check, and Prometheus `/metrics`.
+
+---
+
+## Quick Start (Docker Compose)
+
+```bash
+docker compose up -d
+```
+
+- **Web GUI & HTTP API**: `http://localhost:8086`
+- **Default Bootstrap Token**: `dev-admin-token` (override via `CHRONYX_INIT_ADMIN_TOKEN`)
+- **Default Bucket**: `metrics` (30-day retention)
+
+To also start the bundled **Telegraf** host-metrics collector:
+```bash
+docker compose --profile demo up -d
+```
+
+### Write & Query Examples
+
+```bash
+# Write Line Protocol
+curl -X POST "http://localhost:8086/api/v2/write?bucket=metrics&precision=ns" \
+  -H "Authorization: Token dev-admin-token" \
+  --data-binary 'cpu,host=web01,region=us-east usage_user=42.5,cores=8i'
+
+# Query with SQL
+curl -X POST "http://localhost:8086/api/v2/query" \
+  -H "Authorization: Token dev-admin-token" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "bucket": "metrics",
+    "query": "SELECT time_bucket('\''1m'\'', time) AS bucket, host, mean(usage_user) AS avg_cpu FROM cpu WHERE region = '\''us-east'\'' GROUP BY bucket, host"
+  }'
+```
+
+---
+
+## Building from Source
+
+Requires Rust `1.89+` (and Node.js `22+` if rebuilding `ui/`).
+
+```bash
+# Run workspace tests
+cargo test --workspace
+
+# Start server
+cargo run --bin chronyx -- server --config chronyx.toml
+
+# Interactive SQL REPL
+cargo run --bin chronyx -- cli --bucket metrics --token dev-admin-token
+
+# Inspect a TSM file
+cargo run --bin chronyx -- inspect ./data/buckets/<id>/shards/<shard>/tsm/00000001.tsm
+```
+
+---
+
+## Architecture & Workspace Layout
+
+```text
+Chronyx/
+├── crates/
+│   ├── chronyx-core/      # Data model, Line Protocol parser, config, errors
+│   ├── chronyx-storage/   # Codecs, WAL, TSM, RoaringBitmap TSI, Shards, StorageEngine
+│   ├── chronyx-query/     # SQL parser/binder (sqlparser) & aggregation executor
+│   ├── chronyx-server/    # Axum HTTP API, Bearer auth, embedded UI, background tasks
+│   └── chronyx-cli/       # `chronyx` CLI (`server`, `cli`, `inspect`, `healthcheck`)
+├── ui/                    # React + TypeScript + Vite Web GUI
+├── deploy/                # Telegraf demo config
+├── Dockerfile             # Multi-stage build (node:22-alpine -> rust:1.89-bookworm -> bookworm-slim)
+└── docker-compose.yml
+```
+
+---
+
+## Benchmark Snapshot (100k Points, Docker)
+
+Head-to-head single-client Python benchmark (`50` batches × `2,000` points, `100` series, `chronyx:latest` vs `influxdb:2`):
+
+| Metric | Chronyx | InfluxDB 2 |
+| :--- | :--- | :--- |
+| **Write Throughput (100k pts)** | **588,219 pts/sec** (`0.170s`) | **357,353 pts/sec** (`0.280s`) |
+| **Write Batch Latency (2k pts)** | `p50 = 2.83 ms` · `p95 = 6.50 ms` | `p50 = 4.49 ms` · `p95 = 6.58 ms` |
+| **Q1: `1m` Window + Tag Filter** | `p50 = 6.87 ms` · `p95 = 10.08 ms` | `p50 = 3.53 ms` · `p95 = 5.77 ms` |
+| **Q2: Full-Scan Aggregation** | `p50 = 23.09 ms` · `p95 = 24.04 ms` | `p50 = 7.90 ms` · `p95 = 8.83 ms` |
+
+---
+
+## Specifications & Documentation
+
+- [SPEC.md](./SPEC.md) — Core database, storage engine, and query specification
+- [SPEC_GUI.md](./SPEC_GUI.md) — Web GUI specification
+- [SPEC_DOCKER.md](./SPEC_DOCKER.md) — Docker & containerization specification
+- [MRS.md](./MRS.md) — Merge Request breakdown
